@@ -9,6 +9,12 @@
     <meta name="description" content="HIVE connects the AI assistants you already use - ChatGPT, Gemini, Claude - into one conversation. They discuss your question with each other and hand back a single answer, instead of three tabs you reconcile yourself.">
     <link rel="canonical" href="https://hive-ny.pages.dev/">
 
+    <!-- Installable app (Android: Chrome menu → Install app). -->
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#064C77">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+
     <!-- Link unfurls: the Share export is only viral if the pasted link looks like something. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="HIVE">
@@ -1028,7 +1034,7 @@ body.panel .landing-icon, body.panel .landing h1, body.panel .tagline, body.pane
     </div>
     <h1>HIVE</h1>
     <p class="tagline" data-i18n="tagline">All your AIs. One answer.</p>
-    <p class="mobile-note" id="mobileNote" hidden data-i18n="mobileNotice">HIVE runs in Chrome on a desktop or laptop — this browser can't run extensions. Send yourself the link and open it on your computer.</p>
+    <p class="mobile-note" id="mobileNote" hidden data-i18n="mobileNotice">On a phone, HIVE runs on your own API keys: open Settings → “Engine sources” and switch each engine to “Your key”. The extension mode (your signed-in tabs) needs Chrome on a computer.</p>
     <!-- Connect-your-AIs panel. The one-click "open my tabs" action used to be
          buried in a modal reachable only by clicking the nav dots, so a first
          run went: Start chatting -> empty panel -> error. It belongs here. -->
@@ -1156,7 +1162,7 @@ body.panel .landing-icon, body.panel .landing h1, body.panel .tagline, body.pane
                 <button class="btn btn--secondary" id="btnAutoDetect" data-i18n="autoDetect">Auto-detect</button>
             </div>
         </details>
-        <p style="margin-top:0.5rem;font-size:0.7rem;color:var(--text-secondary);opacity:.7;">HIVE web build <span id="buildStamp">2026.11.17-c</span> · <a href="/privacy" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">Privacy Policy</a> · <a href="/compare" style="color:inherit;text-decoration:underline;">HIVE vs doing it yourself</a> · <a href="https://github.com/niryanush-svg/hive" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">Source on GitHub</a></p>
+        <p style="margin-top:0.5rem;font-size:0.7rem;color:var(--text-secondary);opacity:.7;">HIVE web build <span id="buildStamp">2026.12.02-a</span> · <a href="/privacy" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">Privacy Policy</a> · <a href="/compare" style="color:inherit;text-decoration:underline;">HIVE vs doing it yourself</a> · <a href="https://github.com/niryanush-svg/hive" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">Source on GitHub</a></p>
 
         <div style="margin-top:0.9rem;display:flex;align-items:center;gap:10px;">
             <label for="managerSelect" style="font-size:0.85rem;font-weight:600;white-space:nowrap;" data-i18n="managerPickLabel">Who runs the Manager?</label>
@@ -1477,7 +1483,7 @@ const I18N = {
         stepCrosstalk: "Cross-talk",
         stepConsensus: "Consensus",
         stepEta: "≈ 1 min",
-        mobileNotice: "HIVE runs in Chrome on a desktop or laptop — this browser can't run extensions. Send yourself the link and open it on your computer.",
+        mobileNotice: "On a phone, HIVE runs on your own API keys: open Settings → “Engine sources” and switch each engine to “Your key”. The extension mode (your signed-in tabs) needs Chrome on a computer.",
     },
     he: {
         tagline: "\u05DB\u05DC \u05D4-AI \u05E9\u05DC\u05DA. \u05EA\u05E9\u05D5\u05D1\u05D4 \u05D0\u05D7\u05EA.",
@@ -1630,7 +1636,7 @@ const I18N = {
         stepCrosstalk: "דיון צולב",
         stepConsensus: "הסכמה",
         stepEta: "כדקה",
-        mobileNotice: "הייב עובד בכרום במחשב שולחני או נייד — הדפדפן הזה לא מריץ תוספים. שלח לעצמך את הקישור ופתח אותו במחשב.",
+        mobileNotice: "בטלפון, הייב עובד עם מפתחות API משלך: פתח הגדרות ← \"מקורות המנועים\" והעבר כל מנוע ל\"מפתח משלך\". מצב התוסף (הלשוניות המחוברות שלך) דורש כרום במחשב.",
     }
 };
 
@@ -5097,6 +5103,14 @@ document.getElementById("navEngines").addEventListener("click", openSetup);
     const note = document.getElementById("mobileNote");
     if (note && (mobile || !chromium)) note.hidden = false;
 })();
+
+// Installable app: the service worker is what lets Android Chrome offer
+// "Install app". Not inside the extension's side-panel frame.
+if ("serviceWorker" in navigator && location.protocol === "https:" && window.top === window.self) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+}
 
 // Setup modal opened from anywhere → render the live checklist right away.
 document.getElementById("btnSettings").addEventListener("click", () => setTimeout(() => { renderConnChecklist(); refreshManagerSelect(); }, 250));

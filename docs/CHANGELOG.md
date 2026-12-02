@@ -1,3 +1,12 @@
+# Web 2026.12.02-a, 2.12.26 (built and tested; waiting for Nir's deploy) — installable on Android
+
+Nir's request, 2.12: HIVE as an app on his Galaxy Z Fold 7.
+- Web app manifest (manifest.webmanifest), icons (icons/), and a minimal service worker (sw.js): network first for the page, last good copy kept only for offline opening, cross-origin (provider API) requests never touched. Chrome on Android now offers "Install app" and installs it as a WebAPK (own icon, app drawer, standalone window).
+- SW is not registered inside the extension side-panel frame.
+- Mobile notice no longer sends phone users to a computer: it points to Settings → Engine sources → "Your key" (EN + HE). The extension mode still needs desktop Chrome.
+- Checked in headless Chrome with an Android user agent: manifest parses with no errors, installability errors none, SW registers, no page errors. web.test.js ALL PASS.
+- Includes 2026.11.17-c, which was still waiting for deploy.
+
 # Web 2026.11.17-c, 17.11.26 night (built and tested; waiting for Nir's deploy)
 
 From Nir's fresh-profile run of the store build (new Chrome profile, store install, the HIVE app opened by itself):
