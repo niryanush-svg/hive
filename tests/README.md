@@ -17,3 +17,7 @@ Web (run from hive-web-deploy):
     node ../hive-extension-v2/tools/tests/web.test.js index.html     # must end "ALL PASS"
 
 Run all of them before every zip and every deploy. A new field bug gets a scenario here first.
+
+Arena (backend, added 2.12.26):
+    node tests/arena.test.mjs                                   # the status gate and the metrics; must end "ALL PASS"
+    node tests/arena.e2e.mjs http://localhost:8799 <ARENA_KEY>  # full flow against `wrangler dev --local`; never against the live site

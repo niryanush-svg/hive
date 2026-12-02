@@ -21,6 +21,8 @@ import { handleQueue } from "./routes/queue.js";
 import { handleModels } from "./routes/models.js";
 import { handleSubmitVote } from "./routes/submit-vote.js";
 import { handleReport } from "./routes/report.js";
+import { handleArena } from "./routes/arena.js";
+import { arenaIndexPage, arenaCasePage, arenaMethodPage, arenaSubmitPage, arenaAdminPage } from "./html/arena-pages.js";
 import { robotsTxt, sitemapXml, llmsTxt } from "./routes/seo.js";
 import { homePage, browsePage, searchPage, entryPage, aboutPage, contributePage, mePage, howItWorksPage } from "./html/pages.js";
 
@@ -138,6 +140,11 @@ export default {
                 return await handleReport(request, env, path);
             }
 
+            // ── Enhanced Truth: the Arena (checked posts, verdicts, appeals) ──
+            if (path.startsWith("/api/arena")) {
+                return await handleArena(request, env, path);
+            }
+
             // ── Discovery surface (crawlers + AI assistants) ──
             // Declared BEFORE the HTML pages so the platform's managed
             // robots.txt cannot shadow ours.
@@ -164,6 +171,22 @@ export default {
             if (path.startsWith("/entry/")) {
                 const qid = path.slice("/entry/".length).replace(/\/$/, "");
                 return await entryPage(qid, env);
+            }
+            if (path === "/arena" || path === "/arena/") {
+                return await arenaIndexPage(env, url);
+            }
+            if (path.startsWith("/arena/c/")) {
+                const slug = decodeURIComponent(path.slice("/arena/c/".length).replace(/\/$/, ""));
+                return await arenaCasePage(slug, env, request, ctx);
+            }
+            if (path === "/arena/method") {
+                return arenaMethodPage(url);
+            }
+            if (path === "/arena/submit") {
+                return arenaSubmitPage();
+            }
+            if (path === "/arena/admin") {
+                return arenaAdminPage();
             }
             if (path === "/browse") {
                 return await browsePage(env);

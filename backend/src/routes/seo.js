@@ -16,6 +16,8 @@ export const SITE_ORIGIN = "https://hive.niryanush.workers.dev";
 const STATIC_PAGES = [
     { path: "/",             changefreq: "daily",   priority: "1.0" },
     { path: "/browse",       changefreq: "daily",   priority: "0.9" },
+    { path: "/arena",        changefreq: "daily",   priority: "0.9" },
+    { path: "/arena/method", changefreq: "monthly", priority: "0.6" },
     { path: "/about",        changefreq: "monthly", priority: "0.6" },
     { path: "/how-it-works", changefreq: "monthly", priority: "0.7" },
     { path: "/contribute",   changefreq: "monthly", priority: "0.5" }
@@ -95,6 +97,8 @@ Allow: /
 Disallow: /api/
 # Per-visitor page, nothing to index.
 Disallow: /me
+Disallow: /arena/admin
+Disallow: /arena/submit
 # Search result pages: infinite URL space, thin content.
 Disallow: /search
 
@@ -124,6 +128,23 @@ export async function sitemapXml(env) {
             `  </url>`
         );
     }
+    // Published Arena cases. Guarded: the table may not exist before migration 0011.
+    try {
+        const cases = (await env.DB.prepare(
+            `SELECT slug, published_at FROM arena_cases WHERE state = 'published' AND slug IS NOT NULL ORDER BY published_at DESC LIMIT 2000`
+        ).all()).results || [];
+        for (const c of cases) {
+            const lastmod = toIsoDate(c.published_at);
+            urls.push(
+                `  <url>\n` +
+                `    <loc>${xmlEscape(`${SITE_ORIGIN}/arena/c/${encodeURIComponent(c.slug)}`)}</loc>\n` +
+                (lastmod ? `    <lastmod>${xmlEscape(lastmod)}</lastmod>\n` : "") +
+                `    <changefreq>daily</changefreq>\n` +
+                `    <priority>0.8</priority>\n` +
+                `  </url>`
+            );
+        }
+    } catch (e) { /* no arena yet */ }
     for (const e of entries) {
         if (!e || !e.wikidata_qid) continue;
         const lastmod = toIsoDate(e.updated_at);

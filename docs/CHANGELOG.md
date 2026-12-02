@@ -1,3 +1,17 @@
+# Web 2026.12.02-b and worker, 2.12.26 (built and tested; waiting for Nir's deploy) — Enhanced Truth, the Arena
+
+Nir's request, 2.12: an AI-run arena where viral political posts are checked, the false ones are called false, and anyone who disagrees can connect their own AIs and argue back.
+- Worker: `/arena` pages and `/api/arena` (migration 0011, five tables). A post is filed as claims; each claim has a status (supported / misleading / false / open), sources, a revision history and its appeals.
+- The gate (src/arena-logic.js): a status comes from linked sources, never from what a panel or a submitter says. "False" needs two independent contradicting publishers, one primary; otherwise the claim is "open" and the page says why. Two pages of one site count once.
+- Publishing needs the editor key (ARENA_KEY). Submitting and appealing are open and rate limited. A pending appeal shows its sources at once and its argument only after it is resolved.
+- Appeals: rejected raises the verdict's "survived N appeals"; upheld changes the status, writes a revision and shows "Corrected". Both need a written public reason.
+- Sharing: WhatsApp, X, Facebook, Telegram, copy and the system sheet, each link tagged with its channel. Counters per case: readers (bots and link previews excluded), arrivals per channel, shares, appeal opens and filings, source clicks. The editor page computes K per case.
+- Case pages carry link-preview tags and ClaimReview structured data. The party of every checked author is mandatory and the count per party is public on `/arena`.
+- Web app: "Send to the Arena" on every Fact-check result, and "File this check as my appeal" when the visitor arrived from a case page (`#q=...&mode=factcheck&arena=<claim id>`). Only the claim, the reasoning and the sources are sent.
+- Tests: tests/arena.test.mjs 23 checks ALL PASS; tests/arena.e2e.mjs 36 checks ALL PASS on `wrangler dev --local`; web.test.js ALL PASS with 6 new checks. Browser run on local copies: send, finish, publish, open the appeal link, file the appeal, no page errors.
+- Not exercised: the live D1, real link previews inside WhatsApp / X / Facebook, a real three-engine run feeding the buttons.
+- Pilot plan: docs/arena-pilot.md.
+
 # Web 2026.12.02-a, 2.12.26 (built and tested; waiting for Nir's deploy) — installable on Android
 
 Nir's request, 2.12: HIVE as an app on his Galaxy Z Fold 7.

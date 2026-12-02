@@ -333,6 +333,34 @@ async function sim({ id = "chatgpt", script, opts, question = "q" }) {
     eq("deeplink: share markdown without a question has no link line", SM({ question: "", answer: "x", mode: "panel", trust: null, engineNames: [] }).includes("Run it across"), false);
   }
 
+  // ── Arena handoff (web 2026.12.02-b): appeal link, payloads that leave the browser ──
+  {
+    const c6 = vm.createContext({ Object, Array, String, RegExp, JSON, URLSearchParams });
+    vm.runInContext(grabFn("parseArenaAppeal") + grabFn("arenaClaimPayload") + grabFn("arenaAppealPayload"), c6);
+    const PA = h => vm.runInContext("parseArenaAppeal", c6)(h);
+    eq("arena: claim id read from the appeal link", PA("#q=some%20claim&mode=factcheck&arena=acl_0a1b2c3d4e5f6g"), "acl_0a1b2c3d4e5f6g");
+    eq("arena: a link without it, or with a malformed id, gives null",
+       [PA("#q=x&mode=factcheck"), PA("#arena=<script>"), PA("#arena=acl_"), PA("#arena=chl_0a1b2c3d4e"), PA(null)], [null, null, null, null, null]);
+    const rec = {
+      claim: "raw", restated_claim: "The figure was 40.", status: "refuted", status_reason: "Two records show 12.",
+      falsification_condition: "Changes if: a corrected table appears", confidence: 0.9,
+      sources: [{ label: "Registry", ref: "https://stats.example.org/t", independence: "independent", quality: "primary", supports_or_contradicts: "contradicts", quote: "12" }],
+      transcript: { roles: { evidence: "claude", adversary: "gemini", contradiction: "chatgpt" }, raw: "SECRET PROMPT TEXT" },
+      flags: { pii: [] }
+    };
+    const cp = vm.runInContext("arenaClaimPayload", c6)(rec);
+    eq("arena: claim payload carries the restated claim, status, reason and sources",
+       [cp.claim_text, cp.engine_status, cp.summary, cp.what_would_change, cp.sources.length, cp.sources[0].ref],
+       ["The figure was 40.", "refuted", "Two records show 12.", "a corrected table appears", 1, "https://stats.example.org/t"]);
+    eq("arena: the transcript never leaves the browser", JSON.stringify(cp).includes("SECRET"), false);
+    const ap = vm.runInContext("arenaAppealPayload", c6)("acl_0a1b2c3d4e5f6g", rec);
+    eq("arena: appeal payload names the claim, proposes from the status, lists the engines",
+       [ap.claim_id, ap.proposed_status, ap.panel.engines.length, ap.argument.includes("refuted"), JSON.stringify(ap).includes("SECRET")],
+       ["acl_0a1b2c3d4e5f6g", "false", 3, true, false]);
+    const soft = vm.runInContext("arenaAppealPayload", c6)("acl_0a1b2c3d4e5f6g", { status: "disputed", sources: [] });
+    eq("arena: a disputed check proposes 'open', never a verdict", soft.proposed_status, "open");
+  }
+
   // answer rendering (1.11.26): the raw text Gemini gave on a real Meeting run.
   {
     const c = vm.createContext({});

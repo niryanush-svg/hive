@@ -84,6 +84,22 @@ npx wrangler deploy --routes "api.hive-ny.com/*"
 
 Or via Cloudflare dashboard → Workers → Triggers → Custom Domains.
 
+## Arena (Enhanced Truth)
+
+Checked public posts with per-claim verdicts, open appeals and virality counters. Pages under `/arena`, API under `/api/arena` (see the header of `src/routes/arena.js`). Rules live in `src/arena-logic.js`; the pilot plan is in `docs/arena-pilot.md`.
+
+Deploy, once:
+
+```bash
+npx wrangler d1 execute hive --remote --file=./migrations/0011_arena.sql
+npx wrangler secret put ARENA_KEY      # the editor key; pick a long random string
+npx wrangler deploy
+```
+
+Then open `/arena/admin`, type the key, and publish from the queue. Without `ARENA_KEY` nothing can be published.
+
+Tests: `node tests/arena.test.mjs` (rules) and `node tests/arena.e2e.mjs http://localhost:8799 <key>` against `wrangler dev --local` (never against the live site: it publishes a test case).
+
 ## Source classification (dirgom)
 
 Challenges must include sources. Each source has a type A–H:
